@@ -29,7 +29,28 @@ jobs:
         run: |
           npx --no-install playwright install chromium
           npx --no-install playwright install-deps chromium || echo "::warning::apt deps mirror unreachable; continuing with preinstalled runner libs before test:browser"
-      - run: npm run test:browser
+      - name: Run real browser tests and capture verified synthetic workflow
+        env:
+          PBE_CAPTURE_DIR: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && format('{0}/pbe-capture', runner.temp) || '' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$PBE_CAPTURE_DIR" ]]; then mkdir -p "$PBE_CAPTURE_DIR"; fi
+          npm run test:browser
+      - name: Record product screenshot provenance
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/pbe-capture"
+          test -s breachatlas-workflow.png
+          sha256sum breachatlas-workflow.png > SHA256SUMS.txt
+          printf '{"source_sha":"%s","workflow_run_id":"%s","scope":"real local runtime, synthetic fixture, not independent acceptance","captured_utc":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > provenance.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: pbe-product-capture-${{ github.sha }}
+          path: ${{ runner.temp }}/pbe-capture/
+          retention-days: 14
+          if-no-files-found: error
       - run: npm run test:clone
       - run: npm run package:web
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -131,6 +131,10 @@ test.describe('C30 clone-to-value full workflow, negative cases, offline verify,
     // Step 7: Authentic Verification + Tampered Byte Failure
     await page.getByRole('button', { name: '7a. Verify Authentic Bundle' }).click();
     await expect(page.getByTestId('verify-summary')).toContainText('verified:MATCH:trusted_signed');
+    if (process.env.PBE_CAPTURE_DIR) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.screenshot({ path: `${process.env.PBE_CAPTURE_DIR}/breachatlas-workflow.png`, fullPage: true, animations: 'disabled' });
+    }
 
     await page.getByRole('button', { name: '7b. Simulate Tampered Byte Verification' }).click();
     await expect(page.getByRole('alert')).toContainText('verification_failed');
