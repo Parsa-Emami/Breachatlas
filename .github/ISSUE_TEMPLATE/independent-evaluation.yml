@@ -1,0 +1,46 @@
+name: Independent product evaluation
+description: Report a reproducible evaluation of the documented synthetic workflow.
+title: "[Evaluation]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic evidence to run seal, custody, export and offline verification. Do not share real incident data or personal information.
+        Report potential security vulnerabilities through SECURITY.md, not this public issue.
+        A report is not automatically an endorsement or independent audit.
+  - type: input
+    id: revision
+    attributes:
+      label: Exact source commit or published release
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Environment and setup steps
+      description: Include operating system, runtime version and commands used.
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task attempted and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual result and limitations
+      description: Provide synthetic reproduction steps or redacted diagnostics. Do not include sensitive material.
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Evaluation outcome
+      options:
+        - Completed the documented task
+        - Partially completed
+        - Could not complete
+    validations:
+      required: true
